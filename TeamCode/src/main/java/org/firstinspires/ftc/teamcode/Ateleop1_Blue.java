@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 
 
-import static org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit.INCH;
 
+import static org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit.INCH;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
@@ -20,6 +20,10 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
+
+
+
+
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
@@ -28,7 +32,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 
 @Config
-@TeleOp(name = "Ateleop1")
+@TeleOp(name = "Ateleop1 - blue")
 public class Ateleop1_Blue extends LinearOpMode {
 
     // --- SENSORES E NAVEGAÇÃO / CHASSI ---
@@ -57,7 +61,7 @@ public class Ateleop1_Blue extends LinearOpMode {
     private DcMotorEx encoder_torreta;
     private Turret turretObjeto;
 
-    public static int llajuste =  0;
+    public static int llajuste = 0;
 
 
 
@@ -199,28 +203,28 @@ public class Ateleop1_Blue extends LinearOpMode {
                 }
                 if(limelight.isValid && !passando && !atirando){
                     if(limelight.getTy() < 26.2){
-                        shooterVelocity = 2500;
+                        shooterVelocity = 2535;
                     }
                     else if(limelight.getTy() >= 26.2 && limelight.getTy() < 27.5){
-                        shooterVelocity = 2450;
+                        shooterVelocity = 2535;
                     } else if (limelight.getTy() >= 28 && limelight.getTy() < 29.5) {
-                        shooterVelocity = 2515;
+                        shooterVelocity = 2565;
                     } else if (limelight.getTy() >= 29.5 && limelight.getTy() < 32) {
-                        shooterVelocity = 2570;
+                        shooterVelocity = 2625;
                     }else if(limelight.getTy() >= 32 && limelight.getTy() <= 35){
-                        shooterVelocity = 2780;
+                        shooterVelocity = 2920;
                     }else{
-                        shooterVelocity = 2450;
+                        shooterVelocity = 2535;
                     }
                 } else{
-                    shooterVelocity = 2450;
+                    shooterVelocity = 2535;
                 }
 
             }
         }
     });
 
-    CustomShooterV2 atirador;
+    CustomShooterV3 atirador;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -293,11 +297,12 @@ public class Ateleop1_Blue extends LinearOpMode {
         /*
          * Hardware do Pinpoint
          */
+        voltagem = hardwareMap.voltageSensor.iterator().next();
+
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
         odo.setEncoderResolution(76.964, DistanceUnit.MM);
         odo.setOffsets(-55, -120, DistanceUnit.MM);
         odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.REVERSED);
-        voltagem = hardwareMap.voltageSensor.iterator().next();
         // Inicializa o Pinpoint na Posição Inicial (10, 10, Heading 0)
         odo.initialize();
         odo.setPosition(new Pose2D(INCH, 10.0, 10.0, AngleUnit.DEGREES, 0.0));
@@ -314,7 +319,6 @@ public class Ateleop1_Blue extends LinearOpMode {
         double fator = 0.1;
         double kpLimelight = 0.2;
         telemetry.setMsTransmissionInterval(11);
-
         servorampa.setPosition(1);
 
         // =========================================================================
@@ -324,87 +328,8 @@ public class Ateleop1_Blue extends LinearOpMode {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         waitForStart();
-       /* while (opModeIsActive()){
-            telemetry.addLine("=== CALIBRAÇÃO SIMULTÂNEA DO FEEDFORWARD (F) ===");
-            telemetry.addLine("Acelerando Shooter e Passador a 100% para medir velocidades máximas...");
-            telemetry.update();
 
-            shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-            shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-            shooter.setPower(1.0);
-
-
-
-            passador.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-            passador.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-            passador.setPower(1.0);
-
-            ElapsedTime calibTimer = new ElapsedTime();
-            calibTimer.reset();
-
-            // Aguarda 500ms para ambos vencerem a inércia
-            while (opModeIsActive() && calibTimer.milliseconds() < 500) {
-                sleep(10);
-            }
-
-            // Amostra a velocidade de ambos por 3 segundos para encontrar os valores máximos
-            double maxVelTicksShooter = 0.0;
-            double maxVelTicksPassador = 0.0;
-            calibTimer.reset();
-            while (opModeIsActive() && calibTimer.seconds() < 3.0) {
-                double currentVelShooter = Math.abs(shooter.getVelocity());
-                if (currentVelShooter > maxVelTicksShooter) {
-                    maxVelTicksShooter = currentVelShooter;
-                }
-
-                double currentVelPassador = Math.abs(passador.getVelocity());
-                if (currentVelPassador > maxVelTicksPassador) {
-                    maxVelTicksPassador = currentVelPassador;
-                }
-
-                double currentRPMShooter = (currentVelShooter * 60.0) / shooterTicksPerRev;
-                double currentRPMPassador = (currentVelPassador * 60.0) / shooterTicksPerRev;
-
-                telemetry.addData("Shooter RPM Atual", "%.2f RPM", currentRPMShooter);
-                telemetry.addData("Shooter Ticks/s", "%.2f", currentVelShooter);
-                telemetry.addData("Passador RPM Atual", "%.2f RPM", currentRPMPassador);
-                telemetry.addData("Passador Ticks/s", "%.2f", currentVelPassador);
-                telemetry.update();
-                sleep(20);
-            }
-
-            // Desliga ambos os motores
-            shooter.setPower(0.0);
-            passador.setPower(0.0);
-
-            // Fórmula da Documentação REV / FTC: F = 32767 / maxVelocityInTicksPerSecond
-            if (maxVelTicksShooter > 0) {
-                SHOOTER_F = 32767.0 / maxVelTicksShooter;
-            }
-            if (maxVelTicksPassador > 0) {
-                PASSADOR_F = 32767.0 / maxVelTicksPassador;
-            }
-            break;
-
-
-        }
-        mira.start();
-        telemetry.addData("Status", "Calibração Concluída!");
-        telemetry.addData("SHOOTER_F Configurado", "%.4f", SHOOTER_F);
-        telemetry.addData("PASSADOR_F Configurado", "%.4f", PASSADOR_F);
-        telemetry.update();
-        sleep(50);
-
-
-        // Configura os motores para utilizar o PIDF com os Fs calibrados
-
-
-
-        passador.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        passador.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        passador.setVelocityPIDFCoefficients(PASSADOR_P, PASSADOR_I, PASSADOR_D, PASSADOR_F);*/
-
-        atirador = new CustomShooterV2(shooter);
+        atirador = new CustomShooterV3(shooter);
         Passador transf = new Passador(passador);
         mira.start();
 
@@ -451,7 +376,7 @@ public class Ateleop1_Blue extends LinearOpMode {
             shooter.setVelocity(shooterTicksPerSec);
             currentShooterRPM = (shooter.getVelocity() * 60.0) / shooterTicksPerRev;*/
             // Servo Transfer (Gamepad 1)
-            atirador.setPIDF( SHOOTER_P, SHOOTER_I, SHOOTER_D, SHOOTER_F, SHOOTER_RECOVERY, SHOOTER_MAX_BOOST);
+            atirador.setPIDF( SHOOTER_P, SHOOTER_I, SHOOTER_D, SHOOTER_F);
             atirador.setTargetRPM(shooterVelocity);
             atirador.update();
 

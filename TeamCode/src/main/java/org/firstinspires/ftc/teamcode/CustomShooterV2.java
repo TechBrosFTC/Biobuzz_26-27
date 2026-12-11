@@ -46,6 +46,8 @@ public class CustomShooterV2 {
 
     private boolean shotDetected = false;
     private boolean recovering = false;
+
+
     private boolean recoveryCompleted = false;
 
     public CustomShooterV2(DcMotorEx motor) {

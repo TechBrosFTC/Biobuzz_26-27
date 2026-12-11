@@ -122,7 +122,7 @@ public class Auto extends LinearOpMode {
                 //.strafeTo(new Vector2d(0, 48), maxVel)
                 .splineToSplineHeading(new Pose2d(new Vector2d(-19, 44), Math.toRadians(90)), Math.toRadians(0), maxVel, baseAccelConstraint)
                 .strafeTo(new Vector2d(-19, 61), maxVel)
-                .strafeTo(new Vector2d(-19, 63), maxVel)
+                .strafeTo(new Vector2d(-19, 64), maxVel)
                 .waitSeconds(0.4)
                 .strafeTo(new Vector2d(-19, 53), maxVel, baseAccelConstraint)
                 .waitSeconds(0.8);
@@ -168,26 +168,23 @@ public class Auto extends LinearOpMode {
 
         Actions.runBlocking(
                 new SequentialAction(
-                        shooter.prepareshot(2525),
+                        shooter.prepareshot(2545),
                         shooter.shoot(),
                         intake.intake_on(),
                         intake.rampaBaixo(),
                         flower,
-                        shooter.prepareshot(2503),
-                        shoot2,
+                        shooter.prepareshot(2523),
                         intake.intake_off(),
-                        new Action() {
-                            @Override
-                            public boolean run(@NonNull TelemetryPacket packet) {
-                                enableLimelightAim = true; // Ativa a miras por Limelight após a posição shoot2
-                                return false;
-                            }
-                        },
+                        intake.rampaAlto(),
+                        shoot2,
+
                         shooter.shoot(),
                         intake.intake_on(),
-                        shooter.prepareshot(2400),
+                        intake.rampaBaixo(),
+                        shooter.prepareshot(2423),
                         flower2,
                         intake.intake_off(),
+
                         shoot3,
                         shooter.shoot(),
                         park
@@ -252,7 +249,17 @@ public class Auto extends LinearOpMode {
                 private boolean initialized = false;
                 @Override
                 public boolean run(@NonNull TelemetryPacket packet) {
-                    servoflor.setPosition(0);
+                    servoflor.setPosition(0.11);
+                    return false;
+                }
+            };
+        }
+        Action rampaAlto() {
+            return new Action() {
+                private boolean initialized = false;
+                @Override
+                public boolean run(@NonNull TelemetryPacket packet) {
+                    servoflor.setPosition(0.85);
                     return false;
                 }
             };
@@ -273,7 +280,7 @@ public class Auto extends LinearOpMode {
         }
 
     }
-    class Shooter {
+    private class Shooter {
         private DcMotorEx motor_shooter, motor_passador_, motor_transfer, intake;
         private Passador passador;
         private CustomShooterV2 shooter;
